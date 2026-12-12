@@ -9,6 +9,7 @@ from tkinter import messagebox, ttk
 
 import analysisWA
 import analysisWAIDL
+from network_files import stage_input_file
 
 NETWORK_ROOT = r"\\10.69.22.18\Site\Special\HR\WA"
 
@@ -36,10 +37,14 @@ class WAAnalysisApp:
         self.root.configure(bg="#f3f6f8")
         self.messages = queue.Queue()
         self.running = False
+        self.preparing = False
+        self.input_ready = {"DL": False, "IDL": False}
         self.run_buttons = {}
         self._build_ui()
         self.root.after(100, self._poll_messages)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        # Let Tk render the window before any shared-drive access begins.
+        self.root.after(500, self.prepare_inputs)
 
     def _build_ui(self):
         style = ttk.Style()
@@ -62,7 +67,7 @@ class WAAnalysisApp:
         for kind, title in (("DL", "Direct Labor (DL)"), ("IDL", "Indirect Labor (IDL)")):
             panel = ttk.LabelFrame(actions, text=title, padding=12)
             panel.pack(side="left", fill="both", expand=True, padx=(0, 8) if kind == "DL" else (8, 0))
-            ttk.Button(panel, text=f"Check {kind} file", command=lambda k=kind: self.check_file(k)).pack(fill="x", pady=(0, 8))
+            ttk.Button(panel, text=f"Check & Copy {kind}", command=lambda k=kind: self.check_file(k)).pack(fill="x", pady=(0, 8))
             button = ttk.Button(panel, text=f"Run {kind}", command=lambda k=kind: self.run_analysis(k), state="disabled")
             button.pack(fill="x")
             self.run_buttons[kind] = button
@@ -100,15 +105,24 @@ class WAAnalysisApp:
                 if event == "log":
                     self._append_log(payload)
                 elif event == "check_result":
-                    kind, path, exists, error = payload
+                    kind, local_path, error = payload
+                    self.input_ready[kind] = error is None
                     if error:
-                        self._append_log(f"[{kind}] CHECK ERROR: {error}")
+                        self._append_log(f"[{kind}] CHECK/COPY FAILED: {error}")
                         self.run_buttons[kind].configure(state="disabled")
-                        self.status.set(f"{kind}: check failed")
+                        self.status.set(f"{kind}: input copy failed")
                     else:
-                        self._append_log(f"[{kind}] {'FILE FOUND' if exists else 'FILE NOT FOUND'}: {path}")
-                        self.run_buttons[kind].configure(state="normal" if exists and not self.running else "disabled")
-                        self.status.set(f"{kind}: input file {'available' if exists else 'not found'}")
+                        self._append_log(f"[{kind}] Local input ready: {local_path}")
+                        self.run_buttons[kind].configure(state="normal" if not self.running else "disabled")
+                        self.status.set(f"{kind}: input copied and ready")
+                elif event == "prepare_finished":
+                    self.preparing = False
+                    ready = [kind for kind, ok in payload.items() if ok]
+                    failed = [kind for kind, ok in payload.items() if not ok]
+                    for kind in self.run_buttons:
+                        self.run_buttons[kind].configure(state="normal" if self.input_ready[kind] and not self.running else "disabled")
+                    self.status.set("Input files ready" if not failed else f"Ready: {', '.join(ready) or 'none'} | Failed: {', '.join(failed)}")
+                    self._append_log("===== INITIAL INPUT CHECK/COPY FINISHED =====")
                 elif event == "finished":
                     self.running = False
                     self.status.set("Ready")
@@ -121,27 +135,47 @@ class WAAnalysisApp:
         if self.root.winfo_exists():
             self.root.after(100, self._poll_messages)
 
-    def check_file(self, kind):
-        now = datetime.now()
-        if kind == "DL":
-            path = os.path.join(NETWORK_ROOT, "Danh sách nhận việc", "Danh sách nhận việc DL",
-                                f"Thang {now:%Y%m}", f"Danh sách nhận việc {now:%Y%m%d}.xlsx")
-        else:
-            path = os.path.join(NETWORK_ROOT, "Danh sách nhận việc", "Danh sách nhận việc IDL",
-                                f"Tháng {now:%m}", f"IDL NHÂN VIÊN MỚI  {now:%Y%m%d}.xlsx")
+    def prepare_inputs(self):
+        """After the window is visible, check and stage both daily inputs in background."""
+        if self.preparing or self.running:
+            return
+        self.preparing = True
+        self.status.set("Checking and copying daily input files...")
+        self._append_log("===== INITIAL SHARED-DRIVE CHECK/COPY =====")
+        for button in self.run_buttons.values():
+            button.configure(state="disabled")
 
+        def worker():
+            results = {}
+            for kind in ("DL", "IDL"):
+                try:
+                    local_path = stage_input_file(kind, log=self.log)
+                    self.input_ready[kind] = True
+                    results[kind] = True
+                    self.messages.put(("check_result", (kind, str(local_path), None)))
+                except Exception as exc:
+                    self.input_ready[kind] = False
+                    results[kind] = False
+                    self.messages.put(("check_result", (kind, None, str(exc))))
+            self.messages.put(("prepare_finished", results))
+
+        threading.Thread(target=worker, name="WA-input-staging", daemon=True).start()
+
+    def check_file(self, kind):
+        if self.running or self.preparing:
+            return
         self.run_buttons[kind].configure(state="disabled")
-        self.status.set(f"Checking {kind} file on shared drive...")
-        self._append_log(f"[{kind}] Checking shared input file: {path}")
+        self.status.set(f"Checking and copying {kind} input...")
+        self._append_log(f"[{kind}] Manual check/copy requested.")
 
         def worker():
             try:
-                exists = os.path.isfile(path)
-                self.messages.put(("check_result", (kind, path, exists, None)))
+                local_path = stage_input_file(kind, log=self.log)
+                self.messages.put(("check_result", (kind, str(local_path), None)))
             except Exception as exc:
-                self.messages.put(("check_result", (kind, path, False, str(exc))))
+                self.messages.put(("check_result", (kind, None, str(exc))))
 
-        threading.Thread(target=worker, name=f"WA-{kind}-check", daemon=True).start()
+        threading.Thread(target=worker, name=f"WA-{kind}-stage", daemon=True).start()
 
     def run_analysis(self, kind):
         if self.running:
