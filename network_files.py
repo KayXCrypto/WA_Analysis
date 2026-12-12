@@ -44,6 +44,9 @@ def stage_input_file(kind, log=print, today=None):
     if not source.is_file():
         raise FileNotFoundError(f"Input file not found on shared drive: {source}")
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.is_file() and destination.stat().st_mtime >= source.stat().st_mtime:
+        log(f"[{kind}] Existing local input is up to date: {destination}")
+        return destination
     log(f"[{kind}] Copying input file to local workspace...")
     shutil.copy2(source, destination)
     log(f"[{kind}] Local copy ready: {destination}")
