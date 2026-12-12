@@ -118,7 +118,7 @@ def highlevel(level):
     return result
 
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_DIR = get_script_path()
 file_IDL = os.path.join(APP_DIR, f"IDL NHÂN VIÊN MỚI  {date}.xlsx")
 file_code = os.path.join(APP_DIR, "Jobcode, school code, major code, nguồn tuyển dụng, quan hệ 1.xlsx")
 
