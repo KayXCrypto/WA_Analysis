@@ -1,14 +1,24 @@
-from botIDL import main as bot_main
-from CopyIDL import copy
-from delete import delete
+"""IDL workflow orchestration.
 
-def run_logic(): # Tạo hàm để file chính gọi vào
+Importing this module is side-effect free. The workflow is started explicitly by
+WAanalysis.py in its isolated worker process.
+"""
+
+def run_logic():
+    from botIDL import main as bot_main
     result = bot_main()
-    if result == "Fill Success":
-        copy()
-        delete()
-        print("Done!")
-    else:
-        print("Check again")
-        
-run_logic()
+    if result != "Fill Success":
+        print("IDL: input transformation did not complete; copy/delete steps skipped.")
+        return result
+
+    from CopyIDL import copy
+    from delete import delete
+
+    copy()
+    delete()
+    print("IDL workflow completed.")
+    return "Done"
+
+
+if __name__ == "__main__":
+    run_logic()
