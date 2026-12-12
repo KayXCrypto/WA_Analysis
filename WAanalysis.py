@@ -51,6 +51,7 @@ class WAAnalysisApp:
         self.messages = queue.Queue()
         self.running = False
         self.preparing = False
+        self.staging = False
         self.shutdown_requested = False
         self.stop_requested = threading.Event()
         self.input_ready = {"DL": False, "IDL": False}
@@ -230,6 +231,7 @@ class WAAnalysisApp:
                         self.root.destroy()
                         return
                 elif event == "stage_finished":
+                    self.staging = False
                     for button in self.stage_buttons.values():
                         button.configure(state="normal")
                     if self.shutdown_requested:
@@ -279,6 +281,7 @@ class WAAnalysisApp:
     def check_file(self, kind):
         if self.running or self.preparing or self.shutdown_requested:
             return
+        self.staging = True
         self.run_buttons[kind].configure(state="disabled")
         self.stage_buttons[kind].configure(state="disabled")
         self.status.set(f"Đang kiểm tra file {kind}...")
@@ -335,7 +338,7 @@ class WAAnalysisApp:
     def close(self):
         if self.shutdown_requested:
             return
-        if self.running or self.preparing:
+        if self.running or self.preparing or self.staging:
             if not messagebox.askyesno(
                 "Stop & Close",
                 "A task is still running. Request a safe stop and close after the current operation finishes?"
