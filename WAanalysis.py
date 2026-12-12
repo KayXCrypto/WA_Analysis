@@ -38,6 +38,8 @@ class WAAnalysisApp:
         self.messages = queue.Queue()
         self.running = False
         self.preparing = False
+        self.stop_requested = threading.Event()
+        self.shutdown_requested = False
         self.input_ready = {"DL": False, "IDL": False}
         self.run_buttons = {}
         self._build_ui()
@@ -87,7 +89,7 @@ class WAAnalysisApp:
         self.status = tk.StringVar(value="Ready")
         ttk.Label(footer, textvariable=self.status, style="Sub.TLabel").pack(side="left")
         ttk.Button(footer, text="Clear log", command=self.clear_log).pack(side="right", padx=(8, 0))
-        ttk.Button(footer, text="Close", command=self.close).pack(side="right")
+        ttk.Button(footer, text="Stop & Close", command=self.close).pack(side="right")
 
     def log(self, message):
         self.messages.put(("log", f"[{datetime.now():%H:%M:%S}] {message}"))
@@ -104,6 +106,9 @@ class WAAnalysisApp:
                 event, payload = self.messages.get_nowait()
                 if event == "log":
                     self._append_log(payload)
+                    if self.shutdown_requested:
+                        self.root.destroy()
+                        return
                 elif event == "check_result":
                     kind, local_path, error = payload
                     self.input_ready[kind] = error is None
@@ -123,6 +128,13 @@ class WAAnalysisApp:
                         self.run_buttons[kind].configure(state="normal" if self.input_ready[kind] and not self.running else "disabled")
                     self.status.set("Input files ready" if not failed else f"Ready: {', '.join(ready) or 'none'} | Failed: {', '.join(failed)}")
                     self._append_log("===== INITIAL INPUT CHECK/COPY FINISHED =====")
+                    if self.shutdown_requested:
+                        self.root.destroy()
+                        return
+                elif event == "stage_finished":
+                    if self.shutdown_requested:
+                        self.root.destroy()
+                        return
                 elif event == "finished":
                     self.running = False
                     self.status.set("Ready")
@@ -174,12 +186,15 @@ class WAAnalysisApp:
                 self.messages.put(("check_result", (kind, str(local_path), None)))
             except Exception as exc:
                 self.messages.put(("check_result", (kind, None, str(exc))))
+            finally:
+                self.messages.put(("stage_finished", None))
 
         threading.Thread(target=worker, name=f"WA-{kind}-stage", daemon=True).start()
 
     def run_analysis(self, kind):
         if self.running:
             return
+        self.stop_requested.clear()
         self.running = True
         for button in self.run_buttons.values():
             button.configure(state="disabled")
@@ -193,7 +208,7 @@ class WAAnalysisApp:
                 # Capture print() messages from bot.py, botIDL.py and Copy scripts.
                 with contextlib.redirect_stdout(writer), contextlib.redirect_stderr(writer):
                     self.log(f"[{kind}] Workflow started. The window remains responsive.")
-                    result = runner(log=self.log)
+                    result = runner(log=self.log, should_stop=self.stop_requested.is_set)
                 self.messages.put(("finished", f"===== {kind} SUCCESS: {result} ====="))
             except Exception as exc:
                 self.log(f"[{kind}] ERROR: {type(exc).__name__}: {exc}")
@@ -207,11 +222,21 @@ class WAAnalysisApp:
         self.log_text.configure(state="disabled")
 
     def close(self):
-        if self.running:
-            messagebox.showwarning(
-                "Analysis is running",
-                "Please wait for the current Excel process to finish before closing the application."
-            )
+        """Request a safe stop, then close after the active background task exits."""
+        if self.shutdown_requested:
+            return
+        if self.running or self.preparing:
+            if not messagebox.askyesno(
+                "Stop and close",
+                "A task is running. Stop after the current operation and close the application?"
+            ):
+                return
+            self.shutdown_requested = True
+            self.stop_requested.set()
+            self.status.set("Stop requested. Waiting for the current operation to finish...")
+            self._append_log("[SYSTEM] Stop requested. The application will close when the current operation is safe to stop.")
+            for button in self.run_buttons.values():
+                button.configure(state="disabled")
             return
         self.root.destroy()
 
