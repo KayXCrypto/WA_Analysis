@@ -223,20 +223,25 @@ class WAAnalysisApp:
                             state="normal" if self.input_ready[kind] and not self.running else "disabled")
                     self.status.set("Đã sẵn sàng" if not failed else
                                     f"Sẵn sàng: {', '.join(ready) or 'không có'} | Lỗi: {', '.join(failed)}")
+                    for button in self.stage_buttons.values():
+                        button.configure(state="normal")
                     self._append_log("===== INITIAL INPUT CHECK/COPY FINISHED =====")
                     if self.shutdown_requested:
                         self.root.destroy()
                         return
                 elif event == "stage_finished":
+                    for button in self.stage_buttons.values():
+                        button.configure(state="normal")
                     if self.shutdown_requested:
                         self.root.destroy()
                         return
                 elif event == "finished":
                     self.running = False
                     self.status.set("Đã sẵn sàng")
-                    for button in self.run_buttons.values():
-                        button.configure(state="normal" if self.input_ready[
-                            "DL" if button is self.run_buttons["DL"] else "IDL"] else "disabled")
+                    for kind, button in self.run_buttons.items():
+                        button.configure(state="normal" if self.input_ready[kind] else "disabled")
+                    for button in self.stage_buttons.values():
+                        button.configure(state="normal")
                     self._append_log(payload)
                     if self.shutdown_requested:
                         self.root.destroy()
