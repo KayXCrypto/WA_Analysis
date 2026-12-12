@@ -315,15 +315,18 @@ class WAAnalysisApp:
         self.root.destroy()
 
 def worker_main(mode: str) -> int:
-    # Importing these legacy modules runs their pipeline once (their run_logic call is at module scope).
-    # Keep the legacy transformation logic isolated in a child process so the UI remains responsive.
+    # Run legacy Excel/COM processing in a child process so the UI remains responsive.
     try:
         if mode == "DL":
-            import analysisWA  # noqa: F401
+            from analysisWA import run_logic
         elif mode == "IDL":
-            import analysisWAIDL  # noqa: F401
+            from analysisWAIDL import run_logic
         else:
             raise ValueError(f"Unsupported workflow: {mode}")
+        result = run_logic()
+        if result != "Done":
+            print(f"WORKFLOW DID NOT COMPLETE: {result}", flush=True)
+            return 1
         return 0
     except Exception as exc:
         print(f"WORKFLOW ERROR: {type(exc).__name__}: {exc}", flush=True)
