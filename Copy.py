@@ -1,5 +1,4 @@
 import xlwings as xw
-import win32com.client
 from bot import get_script_path
 import os
 from datetime import datetime
@@ -70,66 +69,63 @@ def get_date_folder():
 
 
 def copy_all_files(src_folder, dest_folder):
-    try:
-        # Kiểm tra xem thư mục đích có tồn tại không, nếu không thì tạo nó
-        if not os.path.exists(dest_folder):
-            os.makedirs(dest_folder)
-            print(f"Thư mục {dest_folder} đã được tạo thành công.")
+    """Copy the completed export folder to the network share without deleting local files."""
+    if not os.path.isdir(src_folder):
+        raise FileNotFoundError(f"Export folder not found: {src_folder}")
+    os.makedirs(dest_folder, exist_ok=True)
+    for item in os.listdir(src_folder):
+        source = os.path.join(src_folder, item)
+        target = os.path.join(dest_folder, item)
+        if os.path.isdir(source):
+            shutil.copytree(source, target, dirs_exist_ok=True)
         else:
-            print(f"Thư mục {dest_folder} đã tồn tại.")
-
-        # Copy tất cả các file từ src_folder sang dest_folder
-        for item in os.listdir(src_folder):
-            s = os.path.join(src_folder, item)
-            d = os.path.join(dest_folder, item)
-            if os.path.isdir(s):
-                shutil.copytree(s, d, dirs_exist_ok=True)
-                os.remove(s)
-
-            else:
-                shutil.copy2(s, d)
-        print(f"Đã sao chép tất cả các tệp từ {src_folder} đến {dest_folder}.")
-    except Exception as e:
-        print(f"Đã xảy ra lỗi: {e}")
+            shutil.copy2(source, target)
+    print(f"Copied export files: {src_folder} -> {dest_folder}")
 
 
 def copy():
+    """Populate the Excel templates, save dated exports, and publish them to the share."""
+    folder_sav = os.path.join(path_program, "Logs", today)
+    os.makedirs(folder_sav, exist_ok=True)
+    app = xw.App(visible=False, add_book=False)
+    app.display_alerts = False
+    app.screen_updating = False
+    try:
+        for key, value in source_files.items():
+            source_file, source_sheet = value
+            source_file = os.path.normpath(source_file)
+            template_file = os.path.join(path_program, destination_files[key])
+            if not os.path.isfile(source_file):
+                raise FileNotFoundError(f"Source workbook not found: {source_file}")
+            if not os.path.isfile(template_file):
+                raise FileNotFoundError(f"Excel template not found: {template_file}")
 
-    # Iterate over each mapping to copy data
-    for key, value in source_files.items():
-        source_file, source_sheet = value
-        source_wb = xw.Book(source_file)
-        source_ws = source_wb.sheets[source_sheet]
+            source_wb = None
+            destination_wb = None
+            try:
+                source_wb = app.books.open(source_file, update_links=False, read_only=True)
+                source_ws = source_wb.sheets[source_sheet]
+                destination_wb = app.books.open(template_file, update_links=False)
+                destination_ws = destination_wb.sheets["Data Input"]
 
-        des_file = destination_files[key]
-        des_wb = xw.Book(des_file)
-        des_ws = des_wb.sheets["Data Input"]
+                last_row = source_ws.range("A1").expand("down").last_cell.row
+                for row in range(2, last_row + 1):
+                    for col in range(1, column_mappings[key] + 1):
+                        destination_ws.range((row + 3, col + 1)).value = source_ws.range((row, col)).value
 
-        num_columns = column_mappings[key]
+                output_file = os.path.join(folder_sav, destination_files[key])
+                destination_wb.save(output_file)
+                print(f"Copy & Save File {key} Success!")
+            finally:
+                if source_wb is not None:
+                    source_wb.close()
+                if destination_wb is not None:
+                    destination_wb.close()
+    finally:
+        app.quit()
 
-        # Di chuyển dữ liệu
-        for row in range(2, source_ws.range("A1").expand("down").last_cell.row + 1):
-            for col in range(1, num_columns + 1):
-                des_ws.range((row + 3, col + 1)).value = source_ws.range(
-                    (row, col)
-                ).value
-
-        # Lưu lại và đóng workbook
-
-        # des_folder = f"D:\\Test\\{today}"
-        folder_sav = f"{path_program}\\Logs\\{today}"
-        if not os.path.exists(folder_sav):
-            os.makedirs(folder_sav)
-        des_wb.save(f"{folder_sav}\\{des_file}")
-        source_wb.close()
-        des_wb.close()
-
-        print(f"Copy & Save File {key} Success!")
-    soucre_folder = get_date_folder()
-    print(f"Source Folder : {soucre_folder}")
-    des_folder = f"\\\\10.69.22.18\\Site\\Special\\HR\\WA\\DL\\{today}"
-    excel = win32com.client.Dispatch("Excel.Application")
-    excel.Quit()
-    print("Excel closed")
-    copy_all_files(soucre_folder, des_folder)
+    source_folder = folder_sav
+    print(f"Source Folder: {source_folder}")
+    destination_folder = os.path.join(r"\\10.69.22.18\Site\Special\HR\WA\DL", today)
+    copy_all_files(source_folder, destination_folder)
     return "Copy Done"
