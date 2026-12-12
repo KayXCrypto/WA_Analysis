@@ -210,6 +210,9 @@ class WAAnalysisApp:
                     self.log(f"[{kind}] Workflow started. The window remains responsive.")
                     result = runner(log=self.log, should_stop=self.stop_requested.is_set)
                 self.messages.put(("finished", f"===== {kind} SUCCESS: {result} ====="))
+            except InterruptedError as exc:
+                self.log(f"[{kind}] STOPPED: {exc}")
+                self.messages.put(("finished", f"===== {kind} STOPPED BY USER ====="))
             except Exception as exc:
                 self.log(f"[{kind}] ERROR: {type(exc).__name__}: {exc}")
                 self.messages.put(("finished", f"===== {kind} FAILED - see error above ====="))
