@@ -99,6 +99,16 @@ class WAAnalysisApp:
                 event, payload = self.messages.get_nowait()
                 if event == "log":
                     self._append_log(payload)
+                elif event == "check_result":
+                    kind, path, exists, error = payload
+                    if error:
+                        self._append_log(f"[{kind}] CHECK ERROR: {error}")
+                        self.run_buttons[kind].configure(state="disabled")
+                        self.status.set(f"{kind}: check failed")
+                    else:
+                        self._append_log(f"[{kind}] {'FILE FOUND' if exists else 'FILE NOT FOUND'}: {path}")
+                        self.run_buttons[kind].configure(state="normal" if exists and not self.running else "disabled")
+                        self.status.set(f"{kind}: input file {'available' if exists else 'not found'}")
                 elif event == "finished":
                     self.running = False
                     self.status.set("Ready")
@@ -120,11 +130,18 @@ class WAAnalysisApp:
             path = os.path.join(NETWORK_ROOT, "Danh sách nhận việc", "Danh sách nhận việc IDL",
                                 f"Tháng {now:%m}", f"IDL NHÂN VIÊN MỚI  {now:%Y%m%d}.xlsx")
 
-        self._append_log(f"[{kind}] Checking: {path}")
-        exists = os.path.isfile(path)
-        self.run_buttons[kind].configure(state="normal" if exists and not self.running else "disabled")
-        self._append_log(f"[{kind}] {'FILE FOUND' if exists else 'FILE NOT FOUND'}")
-        self.status.set(f"{kind}: input file {'available' if exists else 'not found'}")
+        self.run_buttons[kind].configure(state="disabled")
+        self.status.set(f"Checking {kind} file on shared drive...")
+        self._append_log(f"[{kind}] Checking shared input file: {path}")
+
+        def worker():
+            try:
+                exists = os.path.isfile(path)
+                self.messages.put(("check_result", (kind, path, exists, None)))
+            except Exception as exc:
+                self.messages.put(("check_result", (kind, path, False, str(exc))))
+
+        threading.Thread(target=worker, name=f"WA-{kind}-check", daemon=True).start()
 
     def run_analysis(self, kind):
         if self.running:
