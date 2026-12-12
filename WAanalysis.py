@@ -87,8 +87,9 @@ class WAAnalysisApp:
                 elif event == "finished":
                     self.running = False
                     self.status.set("Ready")
+                    # Require a fresh input-file check before the next run.
                     for button in self.run_buttons.values():
-                        button.configure(state="normal")
+                        button.configure(state="disabled")
                     self._append_log(payload)
         except queue.Empty:
             pass
@@ -136,7 +137,11 @@ class WAAnalysisApp:
         self.log_text.configure(state="disabled")
 
     def close(self):
-        if self.running and not messagebox.askyesno("Analysis is running", "A process is still running. Close anyway?"):
+        if self.running:
+            messagebox.showwarning(
+                "Analysis is running",
+                "Please wait for the current Excel process to finish before closing the application."
+            )
             return
         self.root.destroy()
 
