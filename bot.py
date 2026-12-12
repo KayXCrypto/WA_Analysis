@@ -1,4 +1,139 @@
-F",
+from openpyxl import load_workbook
+import unidecode
+from datetime import datetime
+import sys, os
+import shutil
+
+def get_script_path():
+    if getattr(sys, "frozen", False):
+        # Đang chạy trong chế độ đóng gói của PyInstaller
+        script_path = os.path.dirname(sys.executable)
+    else:
+        # Đang chạy dạng script Python thông thường
+        script_path = os.path.dirname(os.path.abspath(__file__))
+    return script_path
+
+
+def map_columns(sheet, column_dict):
+    """Maps columns in a given sheet to provided keys in a dictionary."""
+    for col in sheet.iter_cols(
+        min_row=1, max_row=1, min_col=1, max_col=sheet.max_column
+    ):
+        if col[0].value in column_dict:
+            column_dict[col[0].value] = col[0].column
+    return column_dict
+
+
+def format_date(date_value):
+    if date_value:  # Kiểm tra xem giá trị ngày tháng có hợp lệ không
+        try:
+            # Giả sử date_value đang ở dạng chuỗi và cần định dạng lại thành YYYY-MM-DD
+            return date_value.strftime("%Y/%m/%d")
+        except ValueError as e:
+            print(f"Error parsing")
+
+
+def fill_columns(sheet, row_index, columns_to_fill, data):
+    """Fills the columns of the sheet with provided data."""
+    for key, col in columns_to_fill.items():
+        if col and key in data:
+            if isinstance(col, list):
+                for c in col:
+                    sheet.cell(row=row_index, column=c, value=data[key])
+            else:
+                sheet.cell(row=row_index, column=col, value=data[key])
+
+
+def remove_empty_rows(sheet):
+    """Remove empty rows from a given sheet."""
+    rows_to_delete = []
+    for row in sheet.iter_rows(min_row=2):
+        if all(cell.value is None for cell in row):
+            rows_to_delete.append(row[0].row)
+    for row_index in reversed(rows_to_delete):
+        sheet.delete_rows(row_index)
+
+
+def Gener(Gener):
+    gn = {"Nam": "M", "Nữ": "F"}
+    result = gn.get(Gener, "")
+    return result
+
+
+def relationship(relationship):
+    rl = {
+        "vợ chồng": "00",
+        "con trai": 11,
+        "con trai thứ 2": 12,
+        "con trai thứ 3": 14,
+        "con trai thứ 4": 15,
+        "con gái": 21,
+        "con gái thứ 2": 22,
+        "con gái thứ 3": 23,
+        "con gái thứ 4": 24,
+        "con gái thứ 5": 25,
+        "cha": 31,
+        "mẹ": 32,
+        "bố dượng": 33,
+        "mẹ kế": 34,
+        "bố chồng": 35,
+        "mẹ chồng": 36,
+        "ông nội": 41,
+        "bà nội": 42,
+        "ông ngoại": 43,
+        "bà ngoại": 44,
+        "anh em trai": 51,
+        "chị em gái": 52,
+        "cháu": 53,
+        "người giám hộ": 54,
+        "họ hàng": 55,
+        "bạn bè": 60,
+        "hàng xóm": 70,
+        "bạn cùng phòng": 80,
+        "đồng nghiệp": 90,
+        "khác": 99,
+        "bản thân tôi": "S",
+        "anh em" : 51,
+        "con trai cả" : 11,
+        "con trai thứ": 12,
+    }
+    relationship_lower = relationship.lower()
+    result = rl.get(relationship_lower, " ")
+    return result
+
+
+def jobcod_1(jobcode):
+    jc = {
+        "152V00": "SAMD8",
+        "CG0V00": "ECS6Z",
+        "EMV100": "EMF6Z",
+        "EMV200": "EMF6Z",
+        "EMV300": "EQA6Z",
+        "EMV500": "CMAD8",
+        "JME120": "EMF6Z",
+        "JME380": "EPV6Z",
+        "JME3V0": "EPV6Z",
+        "JSMV00": "CBSD8",
+        "KV0B00": "CBSD8",
+        "KV0F00": "PFAD8",
+        "KV0I00": "EMF6Z",
+        "KV0L00": "PIT6Z",
+        "KV0U00": "EFC6Z",
+        "KV1100": "CMAD8",
+        "KV1200": "CBSD8",
+        "KV1500": "EMF6Z",
+        "KV1600": "WRW9F",
+        "KV1700": "WRW9F",
+        "KV1800": "WQC9F",
+        "KV1900": "WQC9F",
+        "KV1A00": "EPE6Z",
+        "KV1C00": "ECS6Z",
+        "KV1E00": "EMF6Z",
+        "KV1P00": "CBSD8",
+        "KV1R00": "WRP9F",
+        "KV1S00": "WRP9F",
+        "KV1T00": "EPV6Z",
+        "KV1W00": "WWW9F",
         "KV1X00": "EMF6Z",
         "KV2100": "CMAD8",
         "KV2200": "CBSD8",
