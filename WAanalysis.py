@@ -13,6 +13,20 @@ import analysisWAIDL
 NETWORK_ROOT = r"\\10.69.22.18\Site\Special\HR\WA"
 
 
+class QueueWriter:
+    """Redirect print output from worker threads into the GUI log queue."""
+    def __init__(self, callback):
+        self.callback = callback
+
+    def write(self, message):
+        message = message.rstrip()
+        if message:
+            self.callback(message)
+
+    def flush(self):
+        pass
+
+
 class WAAnalysisApp:
     def __init__(self, root):
         self.root = root
