@@ -13,12 +13,16 @@ from network_files import stage_input_file
 
 class QueueWriter:
     """Forward stdout/stderr from worker threads to the GUI log queue."""
-    def __init__(self, callback):
+    def __init__(self, callback, kind=None):
         self.callback = callback
+        self.kind = kind
 
     def write(self, message):
         if message and message.strip():
-            self.callback(message.rstrip())
+            line = message.rstrip()
+            if self.kind and f"[{self.kind}]" not in line.upper():
+                line = f"[{self.kind}] {line}"
+            self.callback(line)
 
     def flush(self):
         pass
@@ -315,7 +319,7 @@ class WAAnalysisApp:
         runner = analysisWA.run_logic if kind == "DL" else analysisWAIDL.run_logic
 
         def worker():
-            writer = QueueWriter(self.log)
+            writer = QueueWriter(self.log, kind)
             try:
                 with contextlib.redirect_stdout(writer), contextlib.redirect_stderr(writer):
                     self.log(f"[{kind}] Workflow started.")
