@@ -3,6 +3,7 @@ import os
 import queue
 import threading
 import tkinter as tk
+import contextlib
 from datetime import datetime
 from tkinter import messagebox, ttk
 
@@ -122,12 +123,16 @@ class WAAnalysisApp:
         runner = analysisWA.run_logic if kind == "DL" else analysisWAIDL.run_logic
 
         def worker():
+            writer = QueueWriter(self.log)
             try:
-                result = runner(log=self.log)
+                # Capture print() messages from bot.py, botIDL.py and Copy scripts.
+                with contextlib.redirect_stdout(writer), contextlib.redirect_stderr(writer):
+                    self.log(f"[{kind}] Workflow started. The window remains responsive.")
+                    result = runner(log=self.log)
                 self.messages.put(("finished", f"===== {kind} SUCCESS: {result} ====="))
             except Exception as exc:
-                self.log(f"[{kind}] ERROR: {exc}")
-                self.messages.put(("finished", f"===== {kind} FAILED ====="))
+                self.log(f"[{kind}] ERROR: {type(exc).__name__}: {exc}")
+                self.messages.put(("finished", f"===== {kind} FAILED - see error above ====="))
 
         threading.Thread(target=worker, name=f"WA-{kind}-worker", daemon=True).start()
 
