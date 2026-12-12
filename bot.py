@@ -337,12 +337,10 @@ def main():
         dt_time = datetime.now()
         date = dt_time.strftime("%Y%m%d")
         month = dt_time.strftime("%Y%m")
-        source_path = f"\\\\10.69.22.18\Site\Special\HR\WA\Danh sách nhận việc\Danh sách nhận việc DL\Thang {month}\Danh sách nhận việc {date}.xlsx"
-        destination_path = path
-
-        shutil.copy(source_path, destination_path)
-
-        print(f"Tệp Danh sách nhận việc {date}.xlsx đã được sao chép thành công!")
+        local_input = os.path.join(path, f"Danh sách nhận việc {date}.xlsx")
+        if not os.path.isfile(local_input):
+            raise FileNotFoundError(f"Local input file not staged: {local_input}")
+        print(f"Using local input file: {local_input}")
         # Load workbooks and define worksheets
         file_thong_tin = load_workbook(f"{path}\\Danh sách nhận việc {date}.xlsx")
         sheet_thong_tin = file_thong_tin["Sheet1"]

@@ -118,8 +118,9 @@ def highlevel(level):
     return result
 
 
-file_IDL = f"IDL NHÂN VIÊN MỚI  {date}.xlsx"
-file_code = "Jobcode, school code, major code, nguồn tuyển dụng, quan hệ 1.xlsx"
+APP_DIR = get_script_path()
+file_IDL = os.path.join(APP_DIR, f"IDL NHÂN VIÊN MỚI  {date}.xlsx")
+file_code = os.path.join(APP_DIR, "Jobcode, school code, major code, nguồn tuyển dụng, quan hệ 1.xlsx")
 
 
 def jobcode_1(bp, cv):
@@ -475,12 +476,10 @@ def main():
         dt_time = datetime.now()
         date = dt_time.strftime("%Y%m%d")
         month = dt_time.strftime("%m")
-        source_path = f"\\\\10.69.22.18\Site\Special\HR\WA\Danh sách nhận việc\Danh sách nhận việc IDL\Tháng {month}\IDL NHÂN VIÊN MỚI  {date}.xlsx"
-        destination_path = path
-        shutil.copy(source_path, destination_path)
-
-        print(f"Tệp Danh sách nhận việc IDL {date}.xlsx đã được sao chép thành công!")
-        print(f"Tệp Danh sách nhận việc đã được sao chép thành công!")
+        local_input = os.path.join(path, f"IDL NHÂN VIÊN MỚI  {date}.xlsx")
+        if not os.path.isfile(local_input):
+            raise FileNotFoundError(f"Local input file not staged: {local_input}")
+        print(f"Using local input file: {local_input}")
 
         # Load workbooks and define worksheets
         file_thong_tin = load_workbook(
