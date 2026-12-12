@@ -4,10 +4,10 @@ Windows desktop tool for processing WA new-hire Excel files for Direct Labor (DL
 
 ## Workflow
 
-1. Start `WAanalysis.py` / `WA_Analysis.exe`. The desktop interface opens first; no network file scan or copy is performed while the window is being created.
-2. Choose **Run DL** or **Run IDL**.
-3. The selected workflow checks the matching dated input workbook on the WVN shared drive and copies it into the local application folder.
-4. The analysis reads the local copy and local Excel templates. It does not read the daily input workbook directly from the network during processing.
+1. Start `WAanalysis.py` / `WA_Analysis.exe`. The desktop interface is displayed first.
+2. About half a second after the window appears, a background task checks and copies both today's DL and IDL input workbooks from the shared drive. Progress and errors appear in the Execution Log. The window remains responsive.
+3. Choose **Run DL** or **Run IDL** once the corresponding input is marked ready.
+4. The selected workflow verifies that the local staged input is current, then reads the local copy and local Excel templates. It does not read the daily input workbook directly from the network during processing.
 5. Completed output workbooks are saved locally and copied to the corresponding dated DL/IDL folder on the shared drive.
 6. Temporary generated `*_copy.xlsx` files are cleaned only after successful export.
 
