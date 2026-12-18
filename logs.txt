@@ -1,0 +1,131 @@
+[2026-12-18 16:30:03,015] INFO: ======================================================================
+[2026-12-18 16:30:03,031] INFO: START RPAUPLOAD - NEW
+[2026-12-18 16:30:03,031] INFO: Ngày xử lý: 20261218
+[2026-12-18 16:30:03,031] INFO: Source: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218
+[2026-12-18 16:30:03,031] INFO: Destination: C:\Users\V25101877\Desktop\RPAUPLOAD
+[2026-12-18 16:30:03,031] INFO: ======================================================================
+[2026-12-18 16:30:03,147] INFO: Số JPG/JPEG tìm thấy: 35
+[2026-12-18 16:30:03,149] INFO: [1/35] SKIP: V26121843.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,152] INFO: [2/35] SKIP: V26121844.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,154] INFO: [3/35] SKIP: V26121846.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,159] INFO: [4/35] SKIP: V26121847.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,173] INFO: [5/35] SKIP: V26121848.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,193] INFO: [6/35] SKIP: V26121849.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,197] INFO: [7/35] SKIP: V26121851.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,201] INFO: [8/35] SKIP: V26121853.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,210] INFO: [9/35] SKIP: V26121854.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,210] INFO: [10/35] SKIP: V26121855.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,228] INFO: [11/35] SKIP: V26121858.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,245] INFO: [12/35] SKIP: V26121862.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,263] INFO: [13/35] SKIP: V26121863.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,280] INFO: [14/35] SKIP: V26121866.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,293] INFO: [15/35] SKIP: V26121867.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,295] INFO: [16/35] SKIP: V26121868.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,300] INFO: [17/35] SKIP: V26121869.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,300] INFO: [18/35] SKIP: V26121870.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:03,351] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121872.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 353, in copy_and_verify_files
+    shutil.copy2(source_file, temp_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 436, in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 258, in copyfile
+    with open(dst, 'wb') as fdst:
+         ^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121872.jpg.copying'
+[2026-12-18 16:30:03,409] INFO: [20/35] COPY: V26121874.jpg -> V26121874.jpg
+[2026-12-18 16:30:03,457] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121876.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 358, in copy_and_verify_files
+    temp_file.replace(destination_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1188, in replace
+    os.replace(self, target)
+FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121876.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121876.jpg'
+[2026-12-18 16:30:03,504] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121878.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 353, in copy_and_verify_files
+    shutil.copy2(source_file, temp_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 437, in copy2
+    copystat(src, dst, follow_symlinks=follow_symlinks)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 376, in copystat
+    lookup("utime")(dst, ns=(st.st_atime_ns, st.st_mtime_ns),
+FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121878.jpg.copying'
+[2026-12-18 16:30:03,552] INFO: [23/35] COPY: V26121880.jpg -> V26121880.jpg
+[2026-12-18 16:30:03,599] INFO: [24/35] COPY: V26121882.jpg -> V26121882.jpg
+[2026-12-18 16:30:03,663] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121883.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 358, in copy_and_verify_files
+    temp_file.replace(destination_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1188, in replace
+    os.replace(self, target)
+FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121883.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121883.jpg'
+[2026-12-18 16:30:03,710] INFO: [26/35] COPY: V26121884.jpg -> V26121884.jpg
+[2026-12-18 16:30:03,789] INFO: [27/35] COPY: V26121885.jpg -> V26121885.jpg
+[2026-12-18 16:30:03,852] INFO: [28/35] COPY: V26121886.jpg -> V26121886.jpg
+[2026-12-18 16:30:03,916] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121887.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 358, in copy_and_verify_files
+    temp_file.replace(destination_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1188, in replace
+    os.replace(self, target)
+FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121887.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121887.jpg'
+[2026-12-18 16:30:03,995] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121888.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 358, in copy_and_verify_files
+    temp_file.replace(destination_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1188, in replace
+    os.replace(self, target)
+FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121888.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121888.jpg'
+[2026-12-18 16:30:04,079] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121904.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 353, in copy_and_verify_files
+    shutil.copy2(source_file, temp_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 437, in copy2
+    copystat(src, dst, follow_symlinks=follow_symlinks)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 376, in copystat
+    lookup("utime")(dst, ns=(st.st_atime_ns, st.st_mtime_ns),
+FileNotFoundError: [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121904.jpg.copying'
+[2026-12-18 16:30:04,296] INFO: [32/35] COPY: V26121916.jpg -> V26121916.jpg
+[2026-12-18 16:30:04,327] INFO: [33/35] SKIP: V26121917.jpg (đã tồn tại và cùng dung lượng)
+[2026-12-18 16:30:04,406] ERROR: Copy lỗi: \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121918.jpg
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 353, in copy_and_verify_files
+    shutil.copy2(source_file, temp_file)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 436, in copy2
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+  File "C:\Users\V25101877\AppData\Local\Programs\Python\Python311\Lib\shutil.py", line 258, in copyfile
+    with open(dst, 'wb') as fdst:
+         ^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121918.jpg.copying'
+[2026-12-18 16:30:04,516] INFO: [35/35] COPY: V26121919.jpg -> V26121919.jpg
+[2026-12-18 16:30:04,612] INFO: =================================================================
+[2026-12-18 16:30:04,612] INFO: KẾT QUẢ COPY
+[2026-12-18 16:30:04,612] INFO: Tổng JPG/JPEG: 35
+[2026-12-18 16:30:04,612] INFO: Đã copy: 8
+[2026-12-18 16:30:04,628] INFO: Bỏ qua: 19
+[2026-12-18 16:30:04,629] INFO: Lỗi copy: 8
+[2026-12-18 16:30:04,629] INFO: File thiếu: 0
+[2026-12-18 16:30:04,629] INFO: Sai dung lượng: 0
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121872.jpg | [Errno 13] Permission denied: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121872.jpg.copying'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121876.jpg | [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121876.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121876.jpg'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121878.jpg | [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121878.jpg.copying'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121883.jpg | [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121883.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121883.jpg'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121887.jpg | [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121887.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121887.jpg'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121888.jpg | [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121888.jpg.copying' -> 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121888.jpg'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121904.jpg | [WinError 2] The system cannot find the file specified: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121904.jpg.copying'
+[2026-12-18 16:30:04,629] ERROR: COPY ERROR | \\10.69.22.18\Site\Special\HR\RPAUPLOAD\DLH\new\20261218\V26121918.jpg | [Errno 13] Permission denied: 'C:\\Users\\V25101877\\Desktop\\RPAUPLOAD\\V26121918.jpg.copying'
+[2026-12-18 16:30:04,707] INFO: Tổng ảnh trong Desktop/RPAUPLOAD: 33
+[2026-12-18 16:30:04,707] ERROR: RPAUPLOAD thất bại
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 630, in main
+    raise RuntimeError(
+RuntimeError: Chỉ copy/xác minh được 27/35 file. Giữ nguyên file nguồn để kiểm tra, không chạy upload.
+[2026-12-18 16:30:04,834] ERROR: Đã lưu screenshot: D:\OCS\OCS Pro\error_screenshots\20261218_163004_main_failed.png
+[2026-12-18 16:30:04,886] INFO: Đang đóng OCSProCDWC...
+Traceback (most recent call last):
+  File "D:\OCS\OCS Pro\main.py", line 683, in <module>
+    main()
+  File "D:\OCS\OCS Pro\main.py", line 630, in main
+    raise RuntimeError(
+RuntimeError: Chỉ copy/xác minh được 27/35 file. Giữ nguyên file nguồn để kiểm tra, không chạy upload.
+Press any key to continue . . .
